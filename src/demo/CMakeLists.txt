@@ -22,3 +22,10 @@ ${demo_HEADERS}
 )
 
 TARGET_LINK_LIBRARIES(cl_demo clucene-core clucene-shared ${EXTRA_LIBS})
+
+ADD_EXECUTABLE(cl_tokenize EXCLUDE_FROM_ALL
+./TokenizeTest.cpp
+./DemoIO.cpp
+)
+
+TARGET_LINK_LIBRARIES(cl_tokenize clucene-core clucene-shared ${EXTRA_LIBS})

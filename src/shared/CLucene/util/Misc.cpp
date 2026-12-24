@@ -33,6 +33,16 @@
 #include <limits.h>
 #include "CLucene/util/dirent.h" //if we have dirent, then the native one will be used
 
+#ifdef _WIN32
+# ifndef WIN32_LEAN_AND_MEAN
+#  define WIN32_LEAN_AND_MEAN
+# endif
+# ifndef NOMINMAX
+#  define NOMINMAX
+# endif
+# include <windows.h>
+#endif
+
 //for zlib...
 #include "zlib.h"
 #if defined(MSDOS) || defined(OS2) || defined(WIN32) || defined(__CYGWIN__)
@@ -127,14 +137,57 @@ wchar_t* Misc::_charToWide(const char* s){
 }
 
 void Misc::_cpywideToChar(const wchar_t* s, char* d, size_t len){
+    if ( d == NULL || len == 0 ) return;
+    if ( s == NULL ){ d[0] = 0; return; }
+#ifdef _WIN32
+    //char* strings are in the system ANSI code page (e.g. GBK on Chinese Windows)
+    //because they are also passed straight to the CRT file APIs.
     size_t sLen = wcslen(s);
-    for ( uint32_t i=0;i<len&&i<sLen+1;i++ )
-        d[i] = LUCENE_OOR_CHAR(s[i]);
+    int cap = (len > (size_t)INT_MAX) ? INT_MAX : (int)len;
+    int n = WideCharToMultiByte(CP_ACP, 0, s, (int)(sLen > (size_t)INT_MAX ? INT_MAX : sLen), d, cap, NULL, NULL);
+    if ( n < 0 || n > cap ) n = 0;
+    if ( (size_t)n < len ) d[n] = '\0';
+#else
+    //on POSIX byte strings are UTF-8
+    const wchar_t* sp = s;
+    size_t di = 0;
+    while ( *sp != 0 && di < len ){
+        char buf[6];
+        size_t v = lucene_wctoutf8(buf, *sp++);
+        if ( v == 0 || di + v > len )
+            break;
+        memcpy(d + di, buf, v);
+        di += v;
+    }
+    if ( di < len ) d[di] = '\0';
+#endif
 }
 void Misc::_cpycharToWide(const char* s, wchar_t* d, size_t len){
+    if ( d == NULL || len == 0 ) return;
+    if ( s == NULL ){ d[0] = 0; return; }
+#ifdef _WIN32
+    //char* strings are in the system ANSI code page (e.g. GBK on Chinese Windows)
     size_t sLen = strlen(s);
-    for ( uint32_t i=0;i<len&&i<sLen+1;i++ )
-      d[i] = s[i];
+    int cap = (len > (size_t)INT_MAX) ? INT_MAX : (int)len;
+    int n = MultiByteToWideChar(CP_ACP, 0, s, (int)(sLen > (size_t)INT_MAX ? INT_MAX : sLen), d, cap);
+    if ( n < 0 || n > cap ) n = 0;
+    if ( (size_t)n < len ) d[n] = L'\0';
+#else
+    //on POSIX byte strings are UTF-8
+    const char* sp = s;
+    size_t di = 0;
+    while ( *sp != 0 && di < len ){
+        wchar_t wc = 0;
+        size_t r = lucene_utf8towc(wc, sp);
+        if ( r == 0 ){
+            wc = (wchar_t)(unsigned char)*sp;
+            r = 1;
+        }
+        d[di++] = wc;
+        sp += r;
+    }
+    if ( di < len ) d[di] = L'\0';
+#endif
 }
 #endif
 

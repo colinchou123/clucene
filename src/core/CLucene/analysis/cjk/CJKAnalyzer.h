@@ -24,7 +24,7 @@ CL_NS_DEF2(analysis,cjk)
  *
  * @author Che, Dong
  */
-class CLUCENE_CONTRIBS_EXPORT CJKTokenizer: public CL_NS(analysis)::Tokenizer {
+class CLUCENE_EXPORT CJKTokenizer: public CL_NS(analysis)::Tokenizer {
 private:
 	/** word offset, used to imply which character(in ) is parsed */
     int32_t offset;
@@ -86,6 +86,19 @@ public:
 
 	bool getIgnoreSurrogates(){ return ignoreSurrogates; };
 	void setIgnoreSurrogates(bool ignoreSurrogates){ this->ignoreSurrogates = ignoreSurrogates; };
+};
+
+
+/**
+ * Analyzer which splits CJK text into overlapping bigrams (for example
+ * "C1C2C3" becomes "C1C2", "C2C3") so that CJK text without spaces can be
+ * searched with the standard QueryParser.
+ */
+class CLUCENE_EXPORT CJKAnalyzer: public CL_NS(analysis)::Analyzer {
+public:
+	CJKAnalyzer();
+	virtual ~CJKAnalyzer();
+	CL_NS(analysis)::TokenStream* tokenStream(const TCHAR* fieldName, CL_NS(util)::Reader* reader);
 };
 
 

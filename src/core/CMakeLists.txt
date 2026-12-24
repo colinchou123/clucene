@@ -13,6 +13,7 @@ MACRO_CHECK_GCC_VISIBILITY(_CL_HAVE_GCCVISIBILITYPATCH)
 SOURCE_GROUP("analysis" ./CLucene/analysis/*)
 #seems to be a bug in cmake, can't put these in analysis\\standard folder :(
 SOURCE_GROUP("analysis-standard" ./CLucene/analysis/standard/*)
+SOURCE_GROUP("analysis-cjk" ./CLucene/analysis/cjk/*)
 SOURCE_GROUP("document" ./CLucene/document/*)
 SOURCE_GROUP("debug" ./CLucene/debug/*)
 SOURCE_GROUP("index" ./CLucene/index/*)
@@ -47,6 +48,7 @@ SET(clucene_core_Files
 	./CLucene/analysis/standard/StandardAnalyzer.cpp
 	./CLucene/analysis/standard/StandardFilter.cpp
 	./CLucene/analysis/standard/StandardTokenizer.cpp
+	./CLucene/analysis/cjk/CJKAnalyzer.cpp
 	./CLucene/analysis/Analyzers.cpp
 	./CLucene/analysis/AnalysisHeader.cpp
 	./CLucene/store/MMapInput.cpp

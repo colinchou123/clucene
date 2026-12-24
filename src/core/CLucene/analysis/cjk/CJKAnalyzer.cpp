@@ -47,16 +47,12 @@ CL_NS(analysis)::Token* CJKTokenizer::next(Token* token){
         }
 
         if (dataLen == -1) {
-            if (length > 0) {
-                if (preIsTokened == true) {
-                    length = 0;
-                    preIsTokened = false;
-                }
-
+            if (length > 0 && preIsTokened == false) {
+                //emit the pending single token
                 break;
-            } else {
-                return NULL;
             }
+            //nothing (more) to emit; don't return an empty token
+            return NULL;
         } else {
             //get current character
             c = ioBuffer[bufferIndex++];
@@ -66,7 +62,7 @@ CL_NS(analysis)::Token* CJKTokenizer::next(Token* token){
 		//ucs4(c variable). however, gunichartables doesn't seem to classify
 		//any of the surrogates as alpha, so they are skipped anyway...
 		//so for now we just convert to ucs4 so that we dont corrupt the input.
-		if ( c >= 0xd800 || c <= 0xdfff ){
+		if ( c >= 0xd800 && c <= 0xdbff && bufferIndex < dataLen ){
 			clunichar c2 = ioBuffer[bufferIndex];
 			if ( c2 >= 0xdc00 && c2 <= 0xdfff ){
 				bufferIndex++;
@@ -185,6 +181,14 @@ CL_NS(analysis)::Token* CJKTokenizer::next(Token* token){
 	buffer[length]='\0';
 	token->set(buffer,start, start+length, tokenType);
 	return token;
+}
+
+CJKAnalyzer::CJKAnalyzer(){
+}
+CJKAnalyzer::~CJKAnalyzer(){
+}
+CL_NS(analysis)::TokenStream* CJKAnalyzer::tokenStream(const TCHAR* /*fieldName*/, CL_NS(util)::Reader* reader){
+	return _CLNEW CJKTokenizer(reader);
 }
 
 CL_NS_END2

@@ -96,15 +96,14 @@ void lucene_vfnwprintf(StringBuffer* buffer, size_t /*count*/, const wchar_t * f
 		//we are supposed to be writing to the console
 #ifdef _UCS2
 		TCHAR* pointer = tmp->getBuffer();
-		char ob[MB_LEN_MAX];
-		size_t v;
+		char ob[6];
 		size_t len = tmp->length();
 		for (size_t i=0;i<len;i++){
-			v = wctomb(ob,*pointer);
-			if ( v > 0 ){
-				ob[v]='\0';
-				fputs(ob,stdout);
-			}
+			//CLucene stores TCHAR strings as UTF-16/UCS-2. Output them as UTF-8
+			//so that non-ASCII text is printed consistently on every platform.
+			size_t v = lucene_wctoutf8(ob,*pointer);
+			if ( v > 0 )
+				fwrite(ob,1,v,stdout);
 			pointer++;
 		}
 		

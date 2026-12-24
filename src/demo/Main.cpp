@@ -9,6 +9,7 @@
 
 #include "CLucene.h"
 #include "CLucene/util/Misc.h"
+#include "DemoIO.h"
 
 //test for memory leaks:
 #ifdef _MSC_VER
@@ -40,24 +41,25 @@ int main( int32_t argc, char** argv ){
 	#endif
 	#endif
 
+	demo::initConsole();
+
 	uint64_t str = Misc::currentTimeMillis();
 	try{
 
     	printf("Location of text files to be indexed: ");
-    	char files[250];
-		char* tmp = fgets(files,250,stdin);
-		if ( tmp == NULL ) return 1;
-		files[strlen(files)-1] = 0;
-		
-		printf("Location to store the clucene index: ");
-		char ndx[250];
-		tmp = fgets(ndx,250,stdin);
-		if ( tmp == NULL ) return 1;
-		ndx[strlen(ndx)-1] = 0;
+    	TCHAR wfiles[512];
+		if ( !demo::readLineWide(wfiles, 512) ) return 1;
 
-		IndexFiles(files,ndx,true);
-        getStats(ndx);
-        SearchFiles(ndx);
+		printf("Location to store the clucene index: ");
+		TCHAR wndx[512];
+		if ( !demo::readLineWide(wndx, 512) ) return 1;
+
+		std::string files = demo::wideToNativePath(wfiles);
+		std::string ndx = demo::wideToNativePath(wndx);
+
+		IndexFiles(files.c_str(),ndx.c_str(),true);
+        getStats(ndx.c_str());
+        SearchFiles(ndx.c_str());
         //DeleteFiles(ndx);
 
     }catch(CLuceneError& err){

@@ -62,6 +62,13 @@ CHECK_OPTIONAL_HEADERS ( string.h sys/time.h memory.h sys/types.h
                         hash_map hash_set ext/hash_map ext/hash_map tr1/unordered_set tr1/unordered_map
                         sys/timeb.h tchar.h strings.h stdexcept sys/mman.h winerror.h )
 
+IF ( MSVC )
+    # MSVC ships a dirent.h (tronkko/dirent) whose wcstombs_s conversion runs in
+    # the default "C" locale and turns non-ASCII file names into "?". Keep using
+    # CLucene's own Win32 implementation (src/shared/CLucene/util/dirent.cpp).
+    SET ( _CL_HAVE_DIRENT_H OFF )
+ENDIF ( MSVC )
+
 
 ########################################################################
 # test for types

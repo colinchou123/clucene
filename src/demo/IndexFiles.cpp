@@ -20,8 +20,11 @@
 #include "CLucene/util/CLStreams.h"
 #include "CLucene/util/dirent.h"
 #include "CLucene/config/repl_tchar.h"
+#include "CLucene/config/repl_wchar.h"
 #include "CLucene/util/Misc.h"
 #include "CLucene/util/StringBuffer.h"
+#include "CLucene/analysis/cjk/CJKAnalyzer.h"
+#include "DemoIO.h"
 
 using namespace std;
 using namespace lucene::index;
@@ -45,31 +48,18 @@ void FileDocument(const char* f, Document* doc){
     // Add the contents of the file a field named "contents".  This time we use a tokenized
 	// field so that the text can be searched for words in it.
 
-    // Here we read the data without any encoding. If you want to use special encoding
-    // see the contrib/jstreams - they contain various types of stream readers
-    FILE* fh = fopen(f,"r");
-	if ( fh != NULL ){
-		StringBuffer str;
-		char abuf[1024];
-		TCHAR tbuf[1024];
-		size_t r;
-		do{
-			r = fread(abuf,1,1023,fh);
-			abuf[r]=0;
-			STRCPY_AtoT(tbuf,abuf,r);
-			tbuf[r]=0;
-			str.append(tbuf);
-		}while(r>0);
-		fclose(fh);
-
-		doc->add( *_CLNEW Field(_T("contents"), str.getBuffer(), Field::STORE_YES | Field::INDEX_TOKENIZED) );
-	}
+    // Read the file as text and decode it to TCHAR (UTF-8, with fallback to
+    // the system ANSI code page).
+    std::vector<TCHAR> contents = demo::readTextFileToWide(f);
+    if ( !contents.empty() ){
+        doc->add( *_CLNEW Field(_T("contents"), &contents[0], Field::STORE_YES | Field::INDEX_TOKENIZED) );
+    }
 }
 
 void indexDocs(IndexWriter* writer, const char* directory) {
     vector<string> files;
-    std::sort(files.begin(),files.end());
     Misc::listFiles(directory,files,true);
+    std::sort(files.begin(),files.end());
     vector<string>::iterator itr = files.begin();
     
     // Re-use the document object
@@ -77,7 +67,9 @@ void indexDocs(IndexWriter* writer, const char* directory) {
     int i=0;
     while ( itr != files.end() ){
         const char* path = itr->c_str();
-        printf( "adding file %d: %s\n", ++i, path );
+        TCHAR wpath[CL_MAX_DIR];
+        STRCPY_AtoT(wpath, path, CL_MAX_DIR);
+        _tprintf( _T("adding file %d: %s\n"), ++i, wpath );
 
         doc.clear();
         FileDocument( path, &doc );
@@ -87,7 +79,9 @@ void indexDocs(IndexWriter* writer, const char* directory) {
 }
 void IndexFiles(const char* path, const char* target, const bool clearIndex){
 	IndexWriter* writer = NULL;
-	lucene::analysis::WhitespaceAnalyzer an;
+	// CJKAnalyzer splits CJK text into overlapping bigrams, so Chinese/Japanese/
+	// Korean text (which has no spaces between words) can be searched.
+	lucene::analysis::cjk::CJKAnalyzer an;
 	
 	if ( !clearIndex && IndexReader::indexExists(target) ){
 		if ( IndexReader::isLocked(target) ){

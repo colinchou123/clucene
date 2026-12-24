@@ -11,6 +11,7 @@ file(GLOB_RECURSE demo_HEADERS ${CMAKE_SOURCE_DIR}/test/*.h)
 
 ADD_EXECUTABLE(cl_demo EXCLUDE_FROM_ALL
 #./DeleteFiles.cpp
+./DemoIO.cpp
 ./IndexFiles.cpp
 ./Main.cpp
 ./SearchFiles.cpp

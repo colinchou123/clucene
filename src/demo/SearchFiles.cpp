@@ -14,6 +14,8 @@
 #include "CLucene/config/repl_tchar.h"
 #include "CLucene/config/repl_wchar.h"
 #include "CLucene/util/Misc.h"
+#include "CLucene/analysis/cjk/CJKAnalyzer.h"
+#include "DemoIO.h"
 
 using namespace std;
 using namespace lucene::analysis;
@@ -25,17 +27,16 @@ using namespace lucene::search;
 
 
 void SearchFiles(const char* index){
-    standard::StandardAnalyzer analyzer;
-    char line[80];
-    TCHAR tline[80];
+    // Same analyzer as used for indexing, so CJK queries are turned into bigrams.
+    lucene::analysis::cjk::CJKAnalyzer analyzer;
+    TCHAR tline[256];
     TCHAR* buf;
 
     IndexReader* reader = IndexReader::open(index);
     while (true) {
         printf("Enter query string: ");
-        char* tmp = fgets(line,80,stdin);
-        if ( tmp == NULL ) continue;
-        line[strlen(line)-1]=0;
+        if ( !demo::readLineWide(tline, 256) )
+            break;
 
         IndexReader* newreader = reader->reopen();
         if ( newreader != reader ){
@@ -44,9 +45,8 @@ void SearchFiles(const char* index){
         }
         IndexSearcher s(reader);
 
-        if ( strlen(line) == 0 )
+        if ( _tcslen(tline) == 0 )
             break;
-        STRCPY_AtoT(tline,line,80);
         Query* q = QueryParser::parse(tline,_T("contents"),&analyzer);
 
         buf = q->toString(_T("contents"));
@@ -61,7 +61,7 @@ void SearchFiles(const char* index){
         for ( size_t i=0;i<h->length();i++ ){
             Document* doc = &h->doc(i);
             //const TCHAR* buf = doc.get(_T("contents"));
-            _tprintf(_T("%d. %s - %f\n"), i, doc->get(_T("path")), h->score(i));
+            _tprintf(_T("%d. %s - %f\n"), (int)i, doc->get(_T("path")), h->score(i));
         }
 
         printf("\n\nSearch took: %d ms.\n", srch);

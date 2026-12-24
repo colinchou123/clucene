@@ -53,7 +53,16 @@ ENDMACRO(CHECK_REQUIRED_FUNCTIONS)
 MACRO(CHECK_OPTIONAL_FUNCTIONS OPTIONAL_FUNCTIONS)
     FOREACH(func ${ARGV})
     	STRING(TOUPPER ${func} FUNC)
-        
+
+        IF ( MSVC AND FUNC MATCHES "PRINTF" )
+            # CMake's check_function_exists compiles CheckFunctionExists.c without
+            # any CRT headers, so the UCRT import library is never requested and the
+            # printf-family link test fails spuriously on MSVC. The CRT is guaranteed
+            # to provide these, so assume them available without running the test.
+            SET(_CL_HAVE_FUNCTION_${FUNC} 1)
+            CONTINUE()
+        ENDIF ( MSVC AND FUNC MATCHES "PRINTF" )
+
         STRING(REGEX MATCH "[(|)]+" CHECK_OPTIONAL_FUNCTIONS_MATCH ${func} )
         IF ( CHECK_OPTIONAL_FUNCTIONS_MATCH STREQUAL "" )
             CHECK_FUNCTION_EXISTS (${func} _CL_HAVE_FUNCTION_${FUNC})

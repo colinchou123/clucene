@@ -7,6 +7,7 @@
 #ifndef _lucene_util_Arrays_
 #define _lucene_util_Arrays_
 
+#include <functional>
 
 CL_NS_DEF(util)
   template<typename _type>

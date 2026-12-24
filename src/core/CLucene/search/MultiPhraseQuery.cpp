@@ -8,6 +8,8 @@
 #include "MultiPhraseQuery.h"
 #include "SearchHeader.h"
 
+#include <functional>
+
 #include "BooleanClause.h"
 #include "BooleanQuery.h"
 #include "TermQuery.h"

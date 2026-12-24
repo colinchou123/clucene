@@ -11,6 +11,7 @@
 #include <list>
 #include <set>
 #include <vector>
+#include <functional>
 //#include "CLucene/LuceneThreads.h"
 
 CL_NS_DEF(util)

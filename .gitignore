@@ -9,3 +9,5 @@ bin
 msvc
 build
 ~$*
+RelWithDebInfo
+build-msvc

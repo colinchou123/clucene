@@ -20,6 +20,7 @@
 #include "Scorer.h"
 
 #include <assert.h>
+#include <functional>
 
 CL_NS_USE(index)
 CL_NS_USE(util)

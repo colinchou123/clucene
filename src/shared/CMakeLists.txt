@@ -108,13 +108,22 @@ CHECK_OPTIONAL_FUNCTIONS( wcsupr wcscasecmp wcsicmp wcstoll wprintf lltow
 )
 
 #make decisions about which functions to use...
-CHOOSE_FUNCTION(fileHandleStat "fstati64;_fstati64;fstat64;fstat;_fstat")
+IF ( APPLE )
+    # macOS 上 stat64/fstat64 没有完整的 struct stat64 定义；stat/fstat 本身即 64 位。
+    CHOOSE_FUNCTION(fileHandleStat "fstat;fstat64;_fstat")
+ELSE ( APPLE )
+    CHOOSE_FUNCTION(fileHandleStat "fstati64;_fstati64;fstat64;fstat;_fstat")
+ENDIF ( APPLE )
 IF ( _CL_HAVE_FUNCTION_FSTATI64 OR _CL_HAVE_FUNCTION__FSTATI64 OR _CL_HAVE_FUNCTION_FSTAT64 )
     SET ( USE_STAT64 1 )
 ENDIF ( _CL_HAVE_FUNCTION_FSTATI64 OR _CL_HAVE_FUNCTION__FSTATI64 OR _CL_HAVE_FUNCTION_FSTAT64 )
 
 IF ( USE_STAT64 )
-    CHOOSE_FUNCTION(fileStat "stati64;_stati64;stat64;stat;_stat")
+    IF ( APPLE )
+        CHOOSE_FUNCTION(fileStat "stat;stat64;_stat")
+    ELSE ( APPLE )
+        CHOOSE_FUNCTION(fileStat "stati64;_stati64;stat64;stat;_stat")
+    ENDIF ( APPLE )
     CHOOSE_FUNCTION(fileSize "filelengthi64;_filelengthi64;filelength;_filelength" "#define fileSize CL_NS(util)::Misc::filelength")
     CHOOSE_FUNCTION(fileSeek "lseeki64;_lseeki64;lseek64;lseek;_lseek")
     CHOOSE_MISC(TYPE_CL_STAT_T
